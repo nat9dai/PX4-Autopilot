@@ -39,3 +39,16 @@
  * @group UAVCAN
  */
 PARAM_DEFINE_INT32(SIM_GZ_EN, 0);
+
+/**
+ * Simulated external-vision latency
+ *
+ * Holds each Gazebo vision pose back by this long before EKF2 sees it and stamps it on
+ * release, like a mocap pose stamped on arrival (e.g. Vicon via VRPN). 0 disables.
+ *
+ * @unit ms
+ * @min 0
+ * @max 200
+ * @group Simulator
+ */
+PARAM_DEFINE_INT32(SIM_EV_DELAY, 0);

@@ -492,7 +492,24 @@ void GZBridge::odometryCallback(const gz::msgs::OdometryWithCovariance &msg)
 	report.velocity_variance[2] = msg.twist_with_covariance().covariance().data(14); // Z  row 2, col 2
 
 	// report.reset_counter = vpe.reset_counter;
-	_visual_odometry_pub.publish(report);
+	const int32_t delay_ms = math::constrain(_param_sim_ev_delay.get(), (int32_t)0, (int32_t)200);
+
+	if (delay_ms == 0 && _ev_queue.empty()) {
+		_visual_odometry_pub.publish(report);
+		return;
+	}
+
+	// Mocap latency: release each pose delay_ms later, stamped on release (as VRPN stamps on arrival).
+	report.timestamp = timestamp + (uint64_t)delay_ms * 1000;
+	_ev_queue.push_back(report);
+
+	while (!_ev_queue.empty() && _ev_queue.front().timestamp <= timestamp) {
+		vehicle_odometry_s out = _ev_queue.front();
+		_ev_queue.pop_front();
+		out.timestamp_sample = timestamp;
+		out.timestamp = timestamp;
+		_visual_odometry_pub.publish(out);
+	}
 }
 
 static float generate_wgn()

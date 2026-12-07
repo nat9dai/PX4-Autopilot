@@ -82,6 +82,8 @@
 // Custom PX4 proto
 #include <opticalflow.pb.h>
 
+#include <deque>
+
 using namespace time_literals;
 
 class GZBridge : public ModuleBase<GZBridge>, public ModuleParams, public px4::ScheduledWorkItem
@@ -140,6 +142,7 @@ private:
 	uORB::PublicationMulti<sensor_gyro_s>         _sensor_gyro_pub{ORB_ID(sensor_gyro)};
 	uORB::PublicationMulti<sensor_mag_s>          _sensor_mag_pub{ORB_ID(sensor_mag)};
 	uORB::PublicationMulti<vehicle_odometry_s>    _visual_odometry_pub{ORB_ID(vehicle_visual_odometry)};
+	std::deque<vehicle_odometry_s> _ev_queue; // poses held for SIM_EV_DELAY; .timestamp = due time
 	uORB::PublicationMulti<sensor_optical_flow_s> _optical_flow_pub{ORB_ID(sensor_optical_flow)};
 
 
@@ -180,6 +183,7 @@ private:
 	const float _vel_markov_time = 0.85f;       // Velocity Markov process coefficient
 
 	DEFINE_PARAMETERS(
-		(ParamInt<px4::params::SIM_GPS_USED>) _sim_gps_used
+		(ParamInt<px4::params::SIM_GPS_USED>) _sim_gps_used,
+		(ParamInt<px4::params::SIM_EV_DELAY>) _param_sim_ev_delay
 	)
 };
